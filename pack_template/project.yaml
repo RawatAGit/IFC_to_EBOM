@@ -1,0 +1,25 @@
+# Project pack of the MEP takeoff harness: everything project-specific lives here; the harness code holds none of it.
+# Copied from pack_template/ by the app (or by hand) into ifc_lca/mep/projects/<pack>/; <pack> is also the folder
+# data/<pack>/ that holds the model's four-table database (data/<pack>/<file>.four_tables.duckdb).
+
+name: "Describe the building here (type, model software, disciplines in the model)"
+model: PACK_NAME                   # key of the four-table database: the data/<model>/ folder name
+# rooms_model: "data/PACK_NAME/model/ARCHITECTURAL.ifc"   # optional architectural IFC: rooms, walls, slabs as facts
+# plan_recipe: "runs/mep_plan/PACK_NAME/TAG/plan/final/recipe.json"  # optional: the plan agent's recipe
+template: template.json            # {discipline: {tab: [block id, ...]}}, block id = "<discipline> | <tab> | <title>"
+not_filled: []                     # tabs of the template the run leaves empty, as "<discipline> | <tab>"
+inputs:                            # what the agents read, relative to this folder
+  rules: PROJECT_RULES.md          # the estimator's own rules (top-level "- " bullets are numbered rules:1, rules:2 ...)
+  conventions: CONVENTIONS.md      # the contractor's stated conventions (conventions:1 ...)
+  vocabulary: vocabulary.yaml      # the contractor's designations (catalogue): families with names, unit, kind
+  documents: documents             # project documents as .txt / .md (work description, equipment lists ...)
+precedence:                        # where two inputs disagree, the earlier wins
+  - rules
+  - documents
+  - conventions
+  - vocabulary
+catalogue_codes: codes             # vocabulary family key: designation -> the contractor's product code (optional)
+catalogue_snap: []                 # family parameters whose model value is snapped to catalogue values (e.g. angle)
+rounding:                          # per block x designation, metres rounded up to whole sticks by the join (Python)
+  stick_m: 3
+  kinds: [duct, pipe]              # vocabulary family kinds the rounding applies to

@@ -1,0 +1,21 @@
+# Unit policy: maintained data, not code.
+#
+# When a billed row's material_family is listed here, the row is handed over in the
+# listed unit: as billed when it already is, else converted from a linked reading of
+# the SAME body in that unit. Without such a reading the row keeps the scout's unit
+# and is flagged unit_policy_not_met (it remains billed). Python never invents a density.
+# Families not listed are free: the scout's unit stands.
+#
+# The scouts see this table and use one of these family names when it fits; the names
+# are free capitals otherwise. Starter rows; extend freely.
+families:
+  REINFORCING_STEEL: {unit: kg, note: "bars, meshes and cages are declared by mass"}
+  STRUCTURAL_STEEL: {unit: kg, note: "sections, plates and fixings are declared by mass"}
+  CONCRETE: {unit: m3, note: "cast-in-place concrete"}
+  PRECAST_CONCRETE: {unit: m3, note: "precast elements by their concrete volume"}
+  TIMBER: {unit: m3, note: "sawn and engineered timber"}
+  MASONRY: {unit: m3, note: "blocks and bricks with mortar"}
+  INSULATION: {unit: m3, note: "boards, slabs and loose fill"}
+  BOARD: {unit: m2, note: "boards and panels by one face"}
+  SHEET: {unit: m2, note: "sheets and membranes by one face"}
+  GLAZING: {unit: m2, note: "glass by one face"}

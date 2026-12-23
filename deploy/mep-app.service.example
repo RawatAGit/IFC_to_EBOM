@@ -1,0 +1,26 @@
+# Copy to /etc/systemd/system/mep-app.service, check the user and paths, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mep-app
+[Unit]
+Description=MEP E-BOM AI Takeoff (Streamlit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mep
+Group=mep
+WorkingDirectory=/opt/mep/mep-ebom-ai
+EnvironmentFile=/opt/mep/mep-ebom-ai/.env
+Environment=PYTHONPATH=/opt/mep/mep-ebom-ai
+# hides the login database from the agent sandboxes (more paths: separate them with a colon)
+Environment=MEP_BOM_SANDBOX_HIDE=/var/lib/mep/.config
+# Full Mode (no login: only behind a proxy that signs people in, see deploy/README.md)
+#Environment=MEP_FULL_APP=1
+ExecStart=/opt/mep/venv/bin/streamlit run app/Home.py --server.headless true --server.port 8765
+Restart=always
+RestartSec=5
+# takeoffs run as background processes of the app: a restart of the app lets them finish
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

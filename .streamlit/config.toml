@@ -1,0 +1,15 @@
+[server]
+maxUploadSize = 2000          # MB: MEP IFC files are often 100-500 MB
+headless = true
+address = "localhost"     # only this computer; the run controls and keys must not be reachable from the network
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1f5f8b"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"

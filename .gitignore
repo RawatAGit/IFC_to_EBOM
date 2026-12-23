@@ -1,0 +1,27 @@
+# keys: never commit
+.env
+.env.*
+!.env.example
+# run outputs, caches and project data (rebuilt or private)
+runs/
+data/
+*.ifc
+*.IFC
+*.ifczip
+*.duckdb
+*.duckdb.wal
+# project packs and company settings hold private catalogues and rules: they belong on the machine that made them
+ifc_lca/mep/projects/*
+!ifc_lca/mep/projects/.gitkeep
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+# local editor / OS files
+.DS_Store
+.vscode/
+.idea/

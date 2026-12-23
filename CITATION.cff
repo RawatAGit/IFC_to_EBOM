@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "MEP E-BOM AI Takeoff"
+type: software
+abstract: >-
+  Agentic quantity takeoff that turns the MEP model of a building (IFC) into an engineering bill of materials (E-BOM)
+  in the contractor's own product names. Python orchestrates and checks; language-model agents interpret.
+# Placeholder: replace with the people to be cited (family-names, given-names, orcid, affiliation).
+authors:
+  - name: "Tampere University"
+license: MIT
+date-released: "2026-12-21"
+version: "0.1.0"
+keywords:
+  - IFC
+  - BIM
+  - MEP
+  - quantity takeoff
+  - bill of materials
+  - LLM agents

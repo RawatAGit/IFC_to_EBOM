@@ -1,0 +1,643 @@
+# The contractor's designations (catalogue) as families. A billed line must name one of the names_covered (or a code
+# key of `codes`); anything else goes to review at the check. The app can build this file from a catalogue table
+# (CSV / XLSX with columns name, unit, kind, discipline and optionally family, code, ifc_class, pattern, meaning).
+#
+# This is a generic starter catalogue (neutral English names, no contractor's), after the buildingSMART IFC4 classes
+# and common EN / ISO size series (round ducts EN 1506, rectangular ducts EN 1505, copper pipe EN 1057, steel pipe
+# EN 10255, plastic waste pipe EN 1451): ventilation (IV) and plumbing / heating / fire (LVV), straight runs and
+# insulation in metres (m), every fitting, valve, terminal and device in whole pieces (kpl).
+# Replace or extend it with the company's own E-BOM names; tools/pack_tools.starter_catalogue_csv() offers it as a table.
+vocabulary: Generic MEP starter catalogue (replace with your company's names)
+families:
+# ---------------------------------------------------------------- ventilation (IV)
+- id: duct_round
+  pattern: DUCT <d>
+  discipline: IV
+  kind: duct
+  unit: m
+  meaning_en: Straight round ventilation duct (spiral-seam, EN 1506), nominal diameter d in mm; quantity is run
+    length in metres.
+  ifc_evidence:
+    ifc_class: IfcDuctSegment
+  names_covered: [DUCT 80, DUCT 100, DUCT 125, DUCT 160, DUCT 200, DUCT 250, DUCT 315, DUCT 400, DUCT 500, DUCT 630,
+                  DUCT 800, DUCT 1000]
+  codes: {}
+- id: duct_rect
+  pattern: RECT DUCT <w>x<h>
+  discipline: IV
+  kind: duct
+  unit: m
+  meaning_en: Straight rectangular ventilation duct (EN 1505), width w by height h in mm; quantity is run length in
+    metres.
+  ifc_evidence:
+    ifc_class: IfcDuctSegment
+  names_covered: [RECT DUCT 200x100, RECT DUCT 200x150, RECT DUCT 250x150, RECT DUCT 300x150, RECT DUCT 300x200,
+                  RECT DUCT 400x200, RECT DUCT 400x250, RECT DUCT 400x300, RECT DUCT 500x250, RECT DUCT 500x300,
+                  RECT DUCT 500x400, RECT DUCT 600x300, RECT DUCT 600x400, RECT DUCT 800x400, RECT DUCT 800x500,
+                  RECT DUCT 1000x500]
+  codes: {}
+- id: duct_flex
+  pattern: FLEX DUCT <d>
+  discipline: IV
+  kind: duct
+  unit: m
+  meaning_en: Flexible round ventilation duct, nominal diameter d in mm; quantity is run length in metres.
+  ifc_evidence:
+    ifc_class: IfcDuctSegment
+  names_covered: [FLEX DUCT 100, FLEX DUCT 125, FLEX DUCT 160, FLEX DUCT 200, FLEX DUCT 250, FLEX DUCT 315]
+  codes: {}
+- id: duct_insulation
+  pattern: DUCT INSULATION <d>
+  discipline: IV
+  kind: insulation
+  unit: m
+  meaning_en: Insulation or lining around a round duct of diameter d mm; quantity is insulated length in metres.
+  ifc_evidence:
+    ifc_class: IfcCovering
+  names_covered: [DUCT INSULATION 80, DUCT INSULATION 100, DUCT INSULATION 125, DUCT INSULATION 160,
+                  DUCT INSULATION 200, DUCT INSULATION 250, DUCT INSULATION 315, DUCT INSULATION 400,
+                  DUCT INSULATION 500, DUCT INSULATION 630, DUCT INSULATION 800, DUCT INSULATION 1000]
+  codes: {}
+- id: duct_rect_insulation
+  pattern: RECT DUCT INSULATION <w>x<h>
+  discipline: IV
+  kind: insulation
+  unit: m
+  meaning_en: Insulation or lining around a rectangular duct of width w by height h mm; quantity is insulated length
+    in metres.
+  ifc_evidence:
+    ifc_class: IfcCovering
+  names_covered: [RECT DUCT INSULATION 200x100, RECT DUCT INSULATION 200x150, RECT DUCT INSULATION 250x150,
+                  RECT DUCT INSULATION 300x150, RECT DUCT INSULATION 300x200, RECT DUCT INSULATION 400x200,
+                  RECT DUCT INSULATION 400x250, RECT DUCT INSULATION 400x300, RECT DUCT INSULATION 500x250,
+                  RECT DUCT INSULATION 500x300, RECT DUCT INSULATION 500x400, RECT DUCT INSULATION 600x300,
+                  RECT DUCT INSULATION 600x400, RECT DUCT INSULATION 800x400, RECT DUCT INSULATION 800x500,
+                  RECT DUCT INSULATION 1000x500]
+  codes: {}
+- id: duct_bend
+  pattern: DUCT BEND <angle> <d>
+  discipline: IV
+  kind: bend
+  unit: kpl
+  meaning_en: Round duct bend (elbow) of the given angle in degrees and diameter d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDuctFitting
+  names_covered: [DUCT BEND 90 80, DUCT BEND 90 100, DUCT BEND 90 125, DUCT BEND 90 160, DUCT BEND 90 200,
+                  DUCT BEND 90 250, DUCT BEND 90 315, DUCT BEND 90 400, DUCT BEND 90 500, DUCT BEND 90 630,
+                  DUCT BEND 90 800, DUCT BEND 45 80, DUCT BEND 45 100, DUCT BEND 45 125, DUCT BEND 45 160,
+                  DUCT BEND 45 200, DUCT BEND 45 250, DUCT BEND 45 315, DUCT BEND 45 400, DUCT BEND 45 500,
+                  DUCT BEND 45 630, DUCT BEND 45 800]
+  codes: {}
+- id: duct_tee
+  pattern: DUCT TEE <d>
+  discipline: IV
+  kind: tee
+  unit: kpl
+  meaning_en: Round duct tee or branch piece, main diameter d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDuctFitting
+  names_covered: [DUCT TEE 80, DUCT TEE 100, DUCT TEE 125, DUCT TEE 160, DUCT TEE 200, DUCT TEE 250, DUCT TEE 315,
+                  DUCT TEE 400, DUCT TEE 500, DUCT TEE 630, DUCT TEE 800]
+  codes: {}
+- id: duct_reducer
+  pattern: DUCT REDUCER <d1>-<d2>
+  discipline: IV
+  kind: reducer
+  unit: kpl
+  meaning_en: Round duct reducer from diameter d1 to d2 mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDuctFitting
+  names_covered: [DUCT REDUCER 100-80, DUCT REDUCER 125-100, DUCT REDUCER 160-125, DUCT REDUCER 200-160,
+                  DUCT REDUCER 250-200, DUCT REDUCER 315-250, DUCT REDUCER 400-315, DUCT REDUCER 500-400,
+                  DUCT REDUCER 630-500, DUCT REDUCER 800-630, DUCT REDUCER 1000-800, DUCT REDUCER 160-100,
+                  DUCT REDUCER 200-125, DUCT REDUCER 250-160, DUCT REDUCER 315-200, DUCT REDUCER 400-250,
+                  DUCT REDUCER 500-315]
+  codes: {}
+- id: duct_end_cap
+  pattern: DUCT END CAP <d>
+  discipline: IV
+  kind: cap
+  unit: kpl
+  meaning_en: End cap closing a round duct of diameter d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDuctFitting
+  names_covered: [DUCT END CAP 80, DUCT END CAP 100, DUCT END CAP 125, DUCT END CAP 160, DUCT END CAP 200,
+                  DUCT END CAP 250, DUCT END CAP 315, DUCT END CAP 400, DUCT END CAP 500, DUCT END CAP 630,
+                  DUCT END CAP 800]
+  codes: {}
+- id: duct_connector
+  pattern: DUCT CONNECTOR <d>
+  discipline: IV
+  kind: connector
+  unit: kpl
+  meaning_en: Connector (nipple or coupling) joining two round duct pieces of diameter d mm; modelled as a fitting or
+    counted by a stated rule, one piece each.
+  names_covered: [DUCT CONNECTOR 80, DUCT CONNECTOR 100, DUCT CONNECTOR 125, DUCT CONNECTOR 160, DUCT CONNECTOR 200,
+                  DUCT CONNECTOR 250, DUCT CONNECTOR 315, DUCT CONNECTOR 400, DUCT CONNECTOR 500, DUCT CONNECTOR 630,
+                  DUCT CONNECTOR 800]
+  codes: {}
+- id: duct_access_door
+  pattern: DUCT ACCESS DOOR <d>
+  discipline: IV
+  kind: access_door
+  unit: kpl
+  meaning_en: Inspection or cleaning access door on a round duct of diameter d mm, or on a rectangular duct; one
+    piece each.
+  ifc_evidence:
+    ifc_class: IfcDuctFitting
+  names_covered: [DUCT ACCESS DOOR 100, DUCT ACCESS DOOR 125, DUCT ACCESS DOOR 160, DUCT ACCESS DOOR 200,
+                  DUCT ACCESS DOOR 250, DUCT ACCESS DOOR 315, DUCT ACCESS DOOR 400, DUCT ACCESS DOOR 500,
+                  DUCT ACCESS DOOR 630, RECT DUCT ACCESS DOOR]
+  codes: {}
+- id: rect_duct_bend
+  pattern: RECT DUCT BEND <w>x<h>
+  discipline: IV
+  kind: bend
+  unit: kpl
+  meaning_en: Rectangular duct bend (elbow), width w by height h mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDuctFitting
+  names_covered: [RECT DUCT BEND 200x100, RECT DUCT BEND 300x200, RECT DUCT BEND 400x200, RECT DUCT BEND 400x300,
+                  RECT DUCT BEND 500x300, RECT DUCT BEND 600x400, RECT DUCT BEND 800x400, RECT DUCT BEND 800x500]
+  codes: {}
+- id: rect_duct_tee
+  pattern: RECT DUCT TEE <w>x<h>
+  discipline: IV
+  kind: tee
+  unit: kpl
+  meaning_en: Rectangular duct tee or branch piece, main width w by height h mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDuctFitting
+  names_covered: [RECT DUCT TEE 200x100, RECT DUCT TEE 300x200, RECT DUCT TEE 400x200, RECT DUCT TEE 400x300,
+                  RECT DUCT TEE 500x300, RECT DUCT TEE 600x400, RECT DUCT TEE 800x400, RECT DUCT TEE 800x500]
+  codes: {}
+- id: rect_duct_transition
+  discipline: IV
+  kind: reducer
+  unit: kpl
+  meaning_en: Transition piece from a rectangular duct to a round one, or between two rectangular sizes; one piece
+    each.
+  ifc_evidence:
+    ifc_class: IfcDuctFitting
+  names_covered: [DUCT TRANSITION RECT-ROUND, DUCT TRANSITION RECT-RECT]
+  codes: {}
+- id: air_terminal
+  pattern: AIR TERMINAL <d>
+  discipline: IV
+  kind: terminal
+  unit: kpl
+  meaning_en: Supply or exhaust air terminal (diffuser, valve or grille) on a duct of diameter d mm, or an outdoor
+    air louvre or roof cowl; one piece each.
+  ifc_evidence:
+    ifc_class: IfcAirTerminal
+  names_covered: [AIR TERMINAL 100, AIR TERMINAL 125, AIR TERMINAL 160, AIR TERMINAL 200, AIR TERMINAL 250,
+                  AIR TERMINAL 315, SUPPLY GRILLE, EXHAUST GRILLE, EXTERIOR LOUVRE, ROOF COWL]
+  codes: {}
+- id: damper
+  pattern: DAMPER <d>
+  discipline: IV
+  kind: damper
+  unit: kpl
+  meaning_en: Control or balancing damper in a round duct of diameter d mm, or in a rectangular duct; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDamper
+  names_covered: [DAMPER 100, DAMPER 125, DAMPER 160, DAMPER 200, DAMPER 250, DAMPER 315, DAMPER 400, DAMPER 500,
+                  DAMPER 630, RECT DAMPER]
+  codes: {}
+- id: fire_damper
+  pattern: FIRE DAMPER <d>
+  discipline: IV
+  kind: damper
+  unit: kpl
+  meaning_en: Fire damper in a round duct of diameter d mm, or in a rectangular duct, where the duct passes a fire
+    compartment wall; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDamper
+  names_covered: [FIRE DAMPER 100, FIRE DAMPER 125, FIRE DAMPER 160, FIRE DAMPER 200, FIRE DAMPER 250,
+                  FIRE DAMPER 315, FIRE DAMPER 400, FIRE DAMPER 500, FIRE DAMPER 630, RECT FIRE DAMPER]
+  codes: {}
+- id: duct_silencer
+  pattern: SILENCER <d>
+  discipline: IV
+  kind: silencer
+  unit: kpl
+  meaning_en: Sound attenuator (silencer) in a round duct of diameter d mm, or in a rectangular duct; one piece each.
+  ifc_evidence:
+    ifc_class: IfcDuctSilencer
+  names_covered: [SILENCER 100, SILENCER 125, SILENCER 160, SILENCER 200, SILENCER 250, SILENCER 315, SILENCER 400,
+                  SILENCER 500, SILENCER 630, RECT SILENCER]
+  codes: {}
+- id: fan
+  pattern: FAN <d>
+  discipline: IV
+  kind: fan
+  unit: kpl
+  meaning_en: Duct fan with connection diameter d mm, a roof fan or an extractor fan; one piece each.
+  ifc_evidence:
+    ifc_class: IfcFan
+  names_covered: [FAN 100, FAN 125, FAN 160, FAN 200, FAN 250, FAN 315, FAN 400, FAN 500, ROOF FAN, EXTRACTOR FAN]
+  codes: {}
+- id: air_filter
+  pattern: AIR FILTER <d>
+  discipline: IV
+  kind: filter
+  unit: kpl
+  meaning_en: Air filter unit in a round duct of diameter d mm, or a filter box; one piece each.
+  ifc_evidence:
+    ifc_class: IfcFilter
+  names_covered: [AIR FILTER 100, AIR FILTER 125, AIR FILTER 160, AIR FILTER 200, AIR FILTER 250, AIR FILTER 315,
+                  AIR FILTER 400, FILTER BOX]
+  codes: {}
+- id: duct_coil
+  pattern: DUCT COIL <d>
+  discipline: IV
+  kind: coil
+  unit: kpl
+  meaning_en: Heating or cooling coil in a round duct of diameter d mm, or in an air handling unit; one piece each.
+  ifc_evidence:
+    ifc_class: IfcCoil
+  names_covered: [DUCT COIL 100, DUCT COIL 125, DUCT COIL 160, DUCT COIL 200, DUCT COIL 250, DUCT COIL 315,
+                  DUCT COIL 400, HEATING COIL, COOLING COIL]
+  codes: {}
+- id: ahu
+  discipline: IV
+  kind: ahu
+  unit: kpl
+  meaning_en: Packaged air handling unit, fan coil unit or air curtain; one piece each.
+  ifc_evidence:
+    ifc_class: IfcUnitaryEquipment
+  names_covered: [AIR HANDLING UNIT, FAN COIL UNIT, AIR CURTAIN]
+  codes: {}
+- id: heat_recovery_unit
+  discipline: IV
+  kind: heat_recovery
+  unit: kpl
+  meaning_en: Air-to-air heat recovery unit (plate or rotary exchanger); one piece each.
+  ifc_evidence:
+    ifc_class: IfcAirToAirHeatRecovery
+  names_covered: [HEAT RECOVERY UNIT]
+  codes: {}
+# ---------------------------------------------------------------- plumbing, heating and fire (LVV)
+- id: pipe
+  pattern: PIPE <d>
+  discipline: LVV
+  kind: pipe
+  unit: m
+  meaning_en: Straight heating or domestic water pipe (copper EN 1057, steel EN 10255 or plastic), nominal size d mm;
+    quantity is run length in metres.
+  ifc_evidence:
+    ifc_class: IfcPipeSegment
+  names_covered: [PIPE 10, PIPE 12, PIPE 15, PIPE 18, PIPE 20, PIPE 22, PIPE 25, PIPE 28, PIPE 32, PIPE 35, PIPE 40,
+                  PIPE 42, PIPE 50, PIPE 54, PIPE 65, PIPE 80, PIPE 100, PIPE 125, PIPE 150]
+  codes: {}
+- id: sewer_pipe
+  pattern: SEWER PIPE <d>
+  discipline: LVV
+  kind: pipe
+  unit: m
+  meaning_en: Straight waste or rainwater (sewer) pipe (plastic EN 1451 or cast iron), diameter d mm; quantity is run
+    length in metres.
+  ifc_evidence:
+    ifc_class: IfcPipeSegment
+  names_covered: [SEWER PIPE 32, SEWER PIPE 40, SEWER PIPE 50, SEWER PIPE 63, SEWER PIPE 75, SEWER PIPE 90,
+                  SEWER PIPE 110, SEWER PIPE 125, SEWER PIPE 160, SEWER PIPE 200]
+  codes: {}
+- id: ufh_pipe
+  pattern: UNDERFLOOR HEATING PIPE <d>
+  discipline: LVV
+  kind: pipe
+  unit: m
+  meaning_en: Underfloor heating pipe (PE-X or multilayer), outer diameter d mm; quantity is run length in metres.
+  ifc_evidence:
+    ifc_class: IfcPipeSegment
+  names_covered: [UNDERFLOOR HEATING PIPE 12, UNDERFLOOR HEATING PIPE 16, UNDERFLOOR HEATING PIPE 17,
+                  UNDERFLOOR HEATING PIPE 20]
+  codes: {}
+- id: pipe_insulation
+  pattern: PIPE INSULATION <d>
+  discipline: LVV
+  kind: insulation
+  unit: m
+  meaning_en: Insulation around a pipe of nominal size d mm; quantity is insulated length in metres.
+  ifc_evidence:
+    ifc_class: IfcCovering
+  names_covered: [PIPE INSULATION 10, PIPE INSULATION 12, PIPE INSULATION 15, PIPE INSULATION 18, PIPE INSULATION 20,
+                  PIPE INSULATION 22, PIPE INSULATION 25, PIPE INSULATION 28, PIPE INSULATION 32, PIPE INSULATION 35,
+                  PIPE INSULATION 40, PIPE INSULATION 42, PIPE INSULATION 50, PIPE INSULATION 54, PIPE INSULATION 65,
+                  PIPE INSULATION 80, PIPE INSULATION 100, PIPE INSULATION 125, PIPE INSULATION 150]
+  codes: {}
+- id: sewer_insulation
+  pattern: SEWER PIPE INSULATION <d>
+  discipline: LVV
+  kind: insulation
+  unit: m
+  meaning_en: Insulation or sound lining around a sewer pipe of diameter d mm; quantity is insulated length in
+    metres.
+  ifc_evidence:
+    ifc_class: IfcCovering
+  names_covered: [SEWER PIPE INSULATION 50, SEWER PIPE INSULATION 75, SEWER PIPE INSULATION 110,
+                  SEWER PIPE INSULATION 160]
+  codes: {}
+- id: pipe_bend
+  pattern: PIPE BEND <d>
+  discipline: LVV
+  kind: bend
+  unit: kpl
+  meaning_en: Pipe bend or elbow of nominal size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [PIPE BEND 10, PIPE BEND 12, PIPE BEND 15, PIPE BEND 18, PIPE BEND 20, PIPE BEND 22, PIPE BEND 25,
+                  PIPE BEND 28, PIPE BEND 32, PIPE BEND 35, PIPE BEND 40, PIPE BEND 42, PIPE BEND 50, PIPE BEND 54,
+                  PIPE BEND 65, PIPE BEND 80, PIPE BEND 100, PIPE BEND 125, PIPE BEND 150]
+  codes: {}
+- id: pipe_tee
+  pattern: PIPE TEE <d>
+  discipline: LVV
+  kind: tee
+  unit: kpl
+  meaning_en: Pipe tee or branch piece, main size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [PIPE TEE 10, PIPE TEE 12, PIPE TEE 15, PIPE TEE 18, PIPE TEE 20, PIPE TEE 22, PIPE TEE 25,
+                  PIPE TEE 28, PIPE TEE 32, PIPE TEE 35, PIPE TEE 40, PIPE TEE 42, PIPE TEE 50, PIPE TEE 54,
+                  PIPE TEE 65, PIPE TEE 80, PIPE TEE 100, PIPE TEE 125, PIPE TEE 150]
+  codes: {}
+- id: pipe_reducer
+  pattern: PIPE REDUCER <d1>-<d2>
+  discipline: LVV
+  kind: reducer
+  unit: kpl
+  meaning_en: Pipe reducer from size d1 to d2 mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [PIPE REDUCER 15-10, PIPE REDUCER 15-12, PIPE REDUCER 18-15, PIPE REDUCER 20-15, PIPE REDUCER 22-15,
+                  PIPE REDUCER 22-18, PIPE REDUCER 25-20, PIPE REDUCER 28-22, PIPE REDUCER 32-25, PIPE REDUCER 35-28,
+                  PIPE REDUCER 40-32, PIPE REDUCER 42-35, PIPE REDUCER 50-40, PIPE REDUCER 54-42, PIPE REDUCER 65-50,
+                  PIPE REDUCER 80-65, PIPE REDUCER 100-80, PIPE REDUCER 125-100, PIPE REDUCER 150-125]
+  codes: {}
+- id: pipe_coupling
+  pattern: PIPE COUPLING <d>
+  discipline: LVV
+  kind: coupling
+  unit: kpl
+  meaning_en: Straight coupling (sleeve or union) joining two pipes of size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [PIPE COUPLING 10, PIPE COUPLING 12, PIPE COUPLING 15, PIPE COUPLING 18, PIPE COUPLING 20,
+                  PIPE COUPLING 22, PIPE COUPLING 25, PIPE COUPLING 28, PIPE COUPLING 32, PIPE COUPLING 35,
+                  PIPE COUPLING 40, PIPE COUPLING 42, PIPE COUPLING 50, PIPE COUPLING 54, PIPE COUPLING 65,
+                  PIPE COUPLING 80, PIPE COUPLING 100, PIPE COUPLING 125, PIPE COUPLING 150]
+  codes: {}
+- id: pipe_plug
+  pattern: PIPE PLUG <d>
+  discipline: LVV
+  kind: plug
+  unit: kpl
+  meaning_en: Plug or cap closing a pipe end of size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [PIPE PLUG 10, PIPE PLUG 12, PIPE PLUG 15, PIPE PLUG 18, PIPE PLUG 20, PIPE PLUG 22, PIPE PLUG 25,
+                  PIPE PLUG 28, PIPE PLUG 32, PIPE PLUG 35, PIPE PLUG 40, PIPE PLUG 42, PIPE PLUG 50, PIPE PLUG 54,
+                  PIPE PLUG 65, PIPE PLUG 80, PIPE PLUG 100]
+  codes: {}
+- id: sewer_bend
+  pattern: SEWER BEND <d>
+  discipline: LVV
+  kind: bend
+  unit: kpl
+  meaning_en: Waste (sewer) pipe bend of diameter d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [SEWER BEND 32, SEWER BEND 40, SEWER BEND 50, SEWER BEND 63, SEWER BEND 75, SEWER BEND 90,
+                  SEWER BEND 110, SEWER BEND 125, SEWER BEND 160, SEWER BEND 200]
+  codes: {}
+- id: sewer_branch
+  pattern: SEWER BRANCH <d>
+  discipline: LVV
+  kind: tee
+  unit: kpl
+  meaning_en: Waste (sewer) pipe branch of main diameter d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [SEWER BRANCH 32, SEWER BRANCH 40, SEWER BRANCH 50, SEWER BRANCH 63, SEWER BRANCH 75,
+                  SEWER BRANCH 90, SEWER BRANCH 110, SEWER BRANCH 125, SEWER BRANCH 160, SEWER BRANCH 200]
+  codes: {}
+- id: sewer_reducer
+  pattern: SEWER REDUCER <d1>-<d2>
+  discipline: LVV
+  kind: reducer
+  unit: kpl
+  meaning_en: Waste (sewer) pipe reducer from diameter d1 to d2 mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [SEWER REDUCER 50-32, SEWER REDUCER 50-40, SEWER REDUCER 75-50, SEWER REDUCER 110-50,
+                  SEWER REDUCER 110-75, SEWER REDUCER 160-110, SEWER REDUCER 200-160]
+  codes: {}
+- id: sewer_cleanout
+  pattern: SEWER CLEANOUT <d>
+  discipline: LVV
+  kind: cleanout
+  unit: kpl
+  meaning_en: Cleanout (rodding eye or inspection piece) on a sewer pipe of diameter d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [SEWER CLEANOUT 50, SEWER CLEANOUT 75, SEWER CLEANOUT 110, SEWER CLEANOUT 160]
+  codes: {}
+- id: pipe_manifold
+  discipline: LVV
+  kind: manifold
+  unit: kpl
+  meaning_en: Distribution manifold for domestic water, radiator heating or underfloor heating loops; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPipeFitting
+  names_covered: [WATER MANIFOLD, HEATING MANIFOLD, UNDERFLOOR HEATING MANIFOLD]
+  codes: {}
+- id: shutoff_valve
+  pattern: SHUT-OFF VALVE <d>
+  discipline: LVV
+  kind: valve
+  unit: kpl
+  meaning_en: Shut-off (ball or gate) valve of size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcValve
+  names_covered: [SHUT-OFF VALVE 10, SHUT-OFF VALVE 12, SHUT-OFF VALVE 15, SHUT-OFF VALVE 18, SHUT-OFF VALVE 20,
+                  SHUT-OFF VALVE 22, SHUT-OFF VALVE 25, SHUT-OFF VALVE 28, SHUT-OFF VALVE 32, SHUT-OFF VALVE 40,
+                  SHUT-OFF VALVE 50, SHUT-OFF VALVE 65, SHUT-OFF VALVE 80, SHUT-OFF VALVE 100]
+  codes: {}
+- id: balancing_valve
+  pattern: BALANCING VALVE <d>
+  discipline: LVV
+  kind: valve
+  unit: kpl
+  meaning_en: Balancing (flow adjusting) valve of size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcValve
+  names_covered: [BALANCING VALVE 15, BALANCING VALVE 20, BALANCING VALVE 25, BALANCING VALVE 32, BALANCING VALVE 40,
+                  BALANCING VALVE 50, BALANCING VALVE 65, BALANCING VALVE 80]
+  codes: {}
+- id: radiator_valve
+  pattern: RADIATOR VALVE <d>
+  discipline: LVV
+  kind: valve
+  unit: kpl
+  meaning_en: Thermostatic or return valve on a radiator connection of size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcValve
+  names_covered: [RADIATOR VALVE 10, RADIATOR VALVE 15, RADIATOR VALVE 20]
+  codes: {}
+- id: check_valve
+  pattern: CHECK VALVE <d>
+  discipline: LVV
+  kind: valve
+  unit: kpl
+  meaning_en: Check (non-return) valve of size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcValve
+  names_covered: [CHECK VALVE 15, CHECK VALVE 20, CHECK VALVE 25, CHECK VALVE 32, CHECK VALVE 40, CHECK VALVE 50,
+                  CHECK VALVE 65, CHECK VALVE 80, CHECK VALVE 100]
+  codes: {}
+- id: control_valve
+  pattern: CONTROL VALVE <d>
+  discipline: LVV
+  kind: valve
+  unit: kpl
+  meaning_en: Motorised control valve of size d mm, a mixing valve or a pressure reducing valve; one piece each.
+  ifc_evidence:
+    ifc_class: IfcValve
+  names_covered: [CONTROL VALVE 15, CONTROL VALVE 20, CONTROL VALVE 25, CONTROL VALVE 32, CONTROL VALVE 40,
+                  CONTROL VALVE 50, CONTROL VALVE 65, CONTROL VALVE 80, MIXING VALVE, PRESSURE REDUCING VALVE]
+  codes: {}
+- id: safety_valve
+  pattern: SAFETY VALVE <d>
+  discipline: LVV
+  kind: valve
+  unit: kpl
+  meaning_en: Safety (pressure relief) valve of size d mm, an air vent valve or a drain valve; one piece each.
+  ifc_evidence:
+    ifc_class: IfcValve
+  names_covered: [SAFETY VALVE 15, SAFETY VALVE 20, SAFETY VALVE 25, SAFETY VALVE 32, AIR VENT VALVE, DRAIN VALVE]
+  codes: {}
+- id: space_heater
+  discipline: LVV
+  kind: heater
+  unit: kpl
+  meaning_en: Radiator, convector, towel warmer or unit heater heating a room; one piece each.
+  ifc_evidence:
+    ifc_class: IfcSpaceHeater
+  names_covered: [RADIATOR, CONVECTOR, TOWEL WARMER, UNIT HEATER]
+  codes: {}
+- id: sanitary_fixture
+  discipline: LVV
+  kind: sanitary
+  unit: kpl
+  meaning_en: Sanitary fixture (toilet, washbasin, sink, shower, bathtub, urinal) or a water tap; one piece each.
+  ifc_evidence:
+    ifc_class: IfcSanitaryTerminal
+  names_covered: [WC, WASHBASIN, KITCHEN SINK, UTILITY SINK, SHOWER, BATHTUB, URINAL, WATER TAP]
+  codes: {}
+- id: floor_drain
+  pattern: FLOOR DRAIN <d>
+  discipline: LVV
+  kind: drain
+  unit: kpl
+  meaning_en: Floor drain or gully with outlet diameter d mm, a roof drain or a grease interceptor; one piece each.
+  ifc_evidence:
+    ifc_class: IfcWasteTerminal
+  names_covered: [FLOOR DRAIN 50, FLOOR DRAIN 75, FLOOR DRAIN 110, ROOF DRAIN, GREASE INTERCEPTOR]
+  codes: {}
+- id: water_meter
+  pattern: WATER METER <d>
+  discipline: LVV
+  kind: meter
+  unit: kpl
+  meaning_en: Water meter of connection size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcFlowMeter
+  names_covered: [WATER METER 15, WATER METER 20, WATER METER 25, WATER METER 32, WATER METER 40, WATER METER 50]
+  codes: {}
+- id: energy_meter
+  pattern: ENERGY METER <d>
+  discipline: LVV
+  kind: meter
+  unit: kpl
+  meaning_en: Heat (energy) meter of connection size d mm; one piece each.
+  ifc_evidence:
+    ifc_class: IfcFlowMeter
+  names_covered: [ENERGY METER 15, ENERGY METER 20, ENERGY METER 25, ENERGY METER 32, ENERGY METER 40,
+                  ENERGY METER 50]
+  codes: {}
+- id: pump
+  discipline: LVV
+  kind: pump
+  unit: kpl
+  meaning_en: Circulation, booster or sump pump; one piece each.
+  ifc_evidence:
+    ifc_class: IfcPump
+  names_covered: [CIRCULATION PUMP, BOOSTER PUMP, SUMP PUMP]
+  codes: {}
+- id: heat_exchanger
+  discipline: LVV
+  kind: heat_exchanger
+  unit: kpl
+  meaning_en: Water-to-water heat exchanger or a district heating substation; one piece each.
+  ifc_evidence:
+    ifc_class: IfcHeatExchanger
+  names_covered: [HEAT EXCHANGER, DISTRICT HEATING SUBSTATION]
+  codes: {}
+- id: boiler
+  discipline: LVV
+  kind: boiler
+  unit: kpl
+  meaning_en: Boiler, heat pump or water heater producing heat; one piece each.
+  ifc_evidence:
+    ifc_class: IfcBoiler
+  names_covered: [BOILER, HEAT PUMP, WATER HEATER]
+  codes: {}
+- id: chiller
+  discipline: LVV
+  kind: chiller
+  unit: kpl
+  meaning_en: Chiller or cooling unit producing chilled water; one piece each.
+  ifc_evidence:
+    ifc_class: IfcChiller
+  names_covered: [CHILLER, COOLING UNIT]
+  codes: {}
+- id: tank
+  discipline: LVV
+  kind: tank
+  unit: kpl
+  meaning_en: Expansion vessel, buffer tank or hot water storage tank; one piece each.
+  ifc_evidence:
+    ifc_class: IfcTank
+  names_covered: [EXPANSION VESSEL, BUFFER TANK, HOT WATER TANK]
+  codes: {}
+- id: sprinkler
+  discipline: LVV
+  kind: fire_suppression
+  unit: kpl
+  meaning_en: Sprinkler head, fire hose reel or fire hydrant; one piece each.
+  ifc_evidence:
+    ifc_class: IfcFireSuppressionTerminal
+  names_covered: [SPRINKLER HEAD, FIRE HOSE REEL, FIRE HYDRANT]
+  codes: {}
+- id: flow_instrument
+  discipline: LVV
+  kind: instrument
+  unit: kpl
+  meaning_en: Pressure gauge or thermometer on a pipe; one piece each.
+  ifc_evidence:
+    ifc_class: IfcFlowInstrument
+  names_covered: [PRESSURE GAUGE, THERMOMETER]
+  codes: {}
+- id: sensor_actuator
+  discipline: LVV
+  kind: sensor
+  unit: kpl
+  meaning_en: Temperature, pressure or flow sensor, or a valve actuator; one piece each.
+  ifc_evidence:
+    ifc_class: IfcSensor
+  names_covered: [TEMPERATURE SENSOR, PRESSURE SENSOR, FLOW SENSOR, VALVE ACTUATOR]
+  codes: {}
+naming_rules: []
+not_items: []
+open_questions: []

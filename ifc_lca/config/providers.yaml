@@ -1,0 +1,523 @@
+# LLM provider rows of the agents.
+#
+# The row marked `default: true` runs when EI_PROVIDER is unset; pick another with EI_PROVIDER=<row name>.
+# The Streamlit app always runs on azure_ds_v4_flash_thinking (EU Data Zone; RUN_ROW in app/common.py).
+# The two Azure rows run without a permission flag; every other paid row needs its `permission_env` set to 1,
+# so nothing is billed by accident. EI_PROVIDER=local uses your own OpenAI-compatible servers.
+# Endpoints and keys come from the environment (.env.example); no key belongs in this file.
+# Prices are list prices noted when a row was added: check your provider's current price list.
+#
+# Row fields:
+#   kind            local_pool (UNSLOTH_* servers in .env) | openai_compatible
+#   default         true on exactly one row
+#   base_url, api_key_env, model
+#   extra_body      sent on every request; this is where thinking is turned off
+#   prices_usd_per_m  input (uncached) / cached input / output, list price
+#   off_peak_factor   multiplier on all three prices in the provider's off-peak hours
+#   concurrency     cloud rows: requests in flight on this machine, across all processes
+#   request_wall_s  cloud rows: wall-clock limit of one request; a slower request is
+#                   cancelled and sent again (a few times, then the error stands)
+#   deadline_scale  multiplier on agent wall budgets (decode speed vs the cloud pace)
+#   profile         pydantic-ai OpenAIModelProfile options
+
+local:
+  kind: local_pool
+  paid: false
+  extra_body: {enable_thinking: false}
+  prices_usd_per_m: {input: 0.0, cached: 0.0, output: 0.0}
+  deadline_scale: 4
+
+deepseek_flash:
+  kind: openai_compatible
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.deepseek.com/v1
+  api_key_env: DEEPSEEK_API_KEY
+  model: deepseek-flash
+  extra_body: {thinking: {type: disabled}}
+  # https://api-docs.deepseek.com/quick_start/pricing (checked 2026-10-09).
+  # Peak (list price) on weekdays 01-04 and 06-10 UTC; every other hour, weekends and
+  # Chinese public holidays are off-peak at half price.
+  prices_usd_per_m: {input: 0.30, cached: 0.006, output: 1.20}
+  off_peak_factor: 0.5
+  concurrency: 16
+  # Measured 10-09 (1,180 calls): every normal call <= 17 s (5,767 output tokens); a
+  # burst of processes made 15 calls queue 9-70 min on an open connection, so the HTTP
+  # read timeout never fired. 180 s also covers a full 32k-token answer at ~300 tok/s.
+  request_wall_s: 180
+  deadline_scale: 1
+  profile: {}
+
+deepseek_flash_notemp:
+  # deepseek_flash with no temperature sent. At temperature 0 the model repeats
+  # one call until the stuck detector stops it; with no temperature sent the agents finish.
+  kind: openai_compatible
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.deepseek.com/v1
+  api_key_env: DEEPSEEK_API_KEY
+  model: deepseek-flash
+  extra_body: {thinking: {type: disabled}}
+  temperature: null
+  prices_usd_per_m: {input: 0.30, cached: 0.006, output: 1.20}
+  off_peak_factor: 0.5
+  concurrency: 16
+  request_wall_s: 180
+  deadline_scale: 1
+  profile: {}
+
+deepseek_flash_thinking:
+  # the same model with thinking on
+  kind: openai_compatible
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.deepseek.com/v1
+  api_key_env: DEEPSEEK_API_KEY
+  model: deepseek-flash
+  extra_body: {thinking: {type: enabled}}
+  prices_usd_per_m: {input: 0.30, cached: 0.006, output: 1.20}
+  off_peak_factor: 0.5
+  concurrency: 8
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+deepseek_flash_thinking_notemp:
+  # thinking on, no temperature sent (at temperature 0 the thinking-off row can loop)
+  kind: openai_compatible
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.deepseek.com/v1
+  api_key_env: DEEPSEEK_API_KEY
+  model: deepseek-flash
+  extra_body: {thinking: {type: enabled}}
+  temperature: null
+  prices_usd_per_m: {input: 0.30, cached: 0.006, output: 1.20}
+  off_peak_factor: 0.5
+  concurrency: 12
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+mimo_flash:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.deepinfra.com/v1/openai
+  api_key_env: DEEPINFRA_API_KEY
+  model: XiaomiMiMo/MiMo-V2.6-Flash
+  extra_body: {chat_template_kwargs: {enable_thinking: false}}
+  # DeepInfra model page, 2026-10-09.
+  prices_usd_per_m: {input: 0.14, cached: 0.003, output: 0.28}
+  concurrency: 16
+  request_wall_s: 600   # p90 48 s under parallel load (10-09)
+  deadline_scale: 2
+  profile: {}
+
+mimo_flash_thinking:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.deepinfra.com/v1/openai
+  api_key_env: DEEPINFRA_API_KEY
+  model: XiaomiMiMo/MiMo-V2.6-Flash
+  extra_body: {chat_template_kwargs: {enable_thinking: true}}
+  temperature: null
+  # DeepInfra model list, 2026-10-19.
+  prices_usd_per_m: {input: 0.14, cached: 0.0028, output: 0.28}
+  concurrency: 8
+  request_wall_s: 600
+  deadline_scale: 2
+  profile: {}
+
+dashscope:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_DASHSCOPE
+  base_url_from_config: alibaba   # config.yaml providers.alibaba.api_base / api_key_env
+  model: qwen3.8-flash
+  extra_body: {enable_thinking: false}
+  # Cache writes are billed at +25 % of input on DashScope (not modelled here).
+  prices_usd_per_m: {input: 0.15, cached: 0.015, output: 0.47}
+  concurrency: 16
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {openai_supports_tool_choice_required: false}
+
+# OpenRouter. Paid rows: need ALLOW_PAID_API=1 and EI_PROVIDER=<row>.
+# Prices: OpenRouter model list, 2026-10-12; the harness prefers OpenRouter's own usage.cost when returned.
+# Anthropic rows cache only at explicit cache_control markers (ifc_lca/scout/scout.py adds them).
+openrouter_gpt6_luna:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  model: openai/gpt-6-luna
+  extra_body: {usage: {include: true}}   # OpenRouter reports the real cost (cache writes included)
+  prices_usd_per_m: {input: 0.10, cached: 0.10, output: 0.50}
+  concurrency: 8
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+openrouter_haiku:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  model: anthropic/claude-haiku-5.5
+  # Haiku 5.5 thinks by default through OpenRouter (signed reasoning blocks seen 10-12): thinking off explicitly
+  extra_body: {usage: {include: true}, reasoning: {enabled: false}}
+  prices_usd_per_m: {input: 0.10, cached: 0.01, output: 0.50}
+  concurrency: 8
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+openrouter_haiku_thinking:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  model: anthropic/claude-haiku-5.5
+  # extended thinking at medium effort (standing default); Anthropic thinking rejects a fixed temperature
+  extra_body: {usage: {include: true}, reasoning: {effort: medium}}
+  temperature: null
+  prices_usd_per_m: {input: 0.10, cached: 0.01, output: 0.50}
+  concurrency: 8
+  request_wall_s: 300
+
+# Haiku 5.5 on the Anthropic API directly.
+# kind anthropic = native Messages API, CodeAct harnesses only (ifc_lca/scout/anthropic_chat.py). Prices: list price; a
+# prompt over 100K tokens costs 5x for the whole call (long_*), so the harness compacts past compact_at tokens
+# (on-demand compaction; HARNESS_COMPACT_AT overrides). Thinking off: the harness trims old outputs, and replayed
+# thinking blocks fail the API's history-editing check after a trim. Haiku 5.5 rejects any fixed temperature.
+anthropic_haiku:
+  kind: anthropic
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.anthropic.com
+  api_key_env: ANTHROPIC_API_KEY
+  model: claude-haiku-5-5
+  extra_body: {thinking: {type: disabled}}
+  temperature: null
+  prices_usd_per_m: {input: 0.10, cached: 0.01, cache_write: 0.125, output: 0.50, long_above_tokens: 100000, long_factor: 5}
+  compact_at: 80000
+  concurrency: 8
+  request_wall_s: 300
+  deadline_scale: 1
+
+# Same model with adaptive thinking at one effort level each (thinking-level test 2026-10-16). The native harness
+# path adds drop_block so trimmed history does not fail the history-editing check.
+anthropic_haiku_low: &haiku_thinking
+  kind: anthropic
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.anthropic.com
+  api_key_env: ANTHROPIC_API_KEY
+  model: claude-haiku-5-5
+  extra_body: {thinking: {type: adaptive}, output_config: {effort: low}}
+  temperature: null
+  prices_usd_per_m: {input: 0.10, cached: 0.01, cache_write: 0.125, output: 0.50, long_above_tokens: 100000, long_factor: 5}
+  compact_at: 80000
+  concurrency: 8
+  request_wall_s: 300
+  deadline_scale: 1
+
+anthropic_haiku_medium:
+  <<: *haiku_thinking
+  extra_body: {thinking: {type: adaptive}, output_config: {effort: medium}}
+
+anthropic_haiku_high:
+  <<: *haiku_thinking
+  extra_body: {thinking: {type: adaptive}, output_config: {effort: high}}
+
+# Gemini 3.8 Flash on Google's OpenAI-compatible endpoint . gemini_flash = your own key (GEMINI_API_KEY);
+# gemini_flash_gateway = an institutional OpenAI-compatible gateway (at most 2 calls at once). Prices: ai.google.dev pricing, 2026 rates (doubling from 2027-01-01). Gemini 3
+# prefers its default temperature, and tool calls carry thought signatures the harness sends back.
+gemini_flash: &gemini_flash
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+  api_key_env: GEMINI_API_KEY
+  model: gemini-3.8-flash
+  temperature: null
+  prices_usd_per_m: {input: 0.75, cached: 0.075, output: 3.75}
+  concurrency: 4
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+gemini_flash_gateway:
+  <<: *gemini_flash
+  base_url: ${GEMINI_GATEWAY_BASE_URL}
+  api_key_env: GEMINI_GATEWAY_API_KEY
+  concurrency: 2
+
+openrouter_sonnet:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  model: anthropic/claude-sonnet-5.5
+  extra_body: {usage: {include: true}}   # OpenRouter reports the real cost (cache writes included)
+  prices_usd_per_m: {input: 2.0, cached: 0.2, output: 10.0}
+  concurrency: 4
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+# Larger models.
+deepseek_pro:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.deepseek.com/v1
+  api_key_env: DEEPSEEK_API_KEY
+  model: deepseek-v4-pro
+  extra_body: {thinking: {type: disabled}}
+  # DeepSeek pricing page 2026-10-13 (peak; off-peak half)
+  prices_usd_per_m: {input: 1.32, cached: 0.044, output: 3.96}
+  off_peak_factor: 0.5
+  concurrency: 8
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+openrouter_minimax_m3:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  model: minimax/minimax-m3
+  # pinned: the default route went to a no-cache endpoint at 2x price (10-13); first-party caches
+  extra_body: {usage: {include: true}, provider: {order: [minimax, deepinfra, together], allow_fallbacks: false}}
+  prices_usd_per_m: {input: 0.30, cached: 0.06, output: 1.20}
+  concurrency: 4
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+openrouter_mimo_pro:
+  kind: openai_compatible
+  paid: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  model: xiaomi/mimo-v2.6-pro
+  # pinned to one endpoint so the prompt cache sticks across turns
+  extra_body: {usage: {include: true}, provider: {order: [xiaomi, deepinfra], allow_fallbacks: false}}
+  prices_usd_per_m: {input: 0.435, cached: 0.0036, output: 0.87}
+  concurrency: 4
+  request_wall_s: 300
+  deadline_scale: 1
+  profile: {}
+
+gemini_flash_vertex:
+  # Added 2026-10-21: Gemini 3.8 Flash on Vertex AI without an API key: the harness takes an access
+  # token from your gcloud login (application-default credentials), refreshed before it expires. 3.8 Flash answers only on location global or eu. Prices assumed as the AI Studio row; Vertex
+  # bills thinking as output but leaves it out of completion_tokens (the harness bills total - prompt).
+  <<: *gemini_flash
+  # Location: availability swings by the hour (probes 2026-10-21: 07:20 UTC global 3/15 and eu 4/10 answered; 09:10
+  # eu hung every call, global 5/6). The EU multi-region is .../locations/eu at aiplatform.eu.rep.googleapis.com.
+  base_url: https://aiplatform.googleapis.com/v1/projects/${GOOGLE_CLOUD_PROJECT}/locations/global/endpoints/openapi
+  request_wall_s: 150
+  api_key_env: null
+  auth: google_adc
+  model: google/gemini-3.8-flash
+  concurrency: 4
+  # A new project gets the lowest share of Vertex's shared capacity: 429s even at one call in flight (probe
+  # 2026-10-21), answered within ~1 s, so the harness resends often with growing waits (about 9 min in all).
+  resend_delays_s: [2, 3, 5, 8, 10, 15, 20, 30, 30, 45, 60, 60, 60, 90, 120]
+
+# OpenCode Go (a subscription). One key for all models
+# (OPENCODE_GO_API_KEY in .env); OpenAI-compatible models on /inference/go/openai/v1, Anthropic-compatible ones (Qwen)
+# on the Messages API at /inference/go/anthropic. The docs (opencode.ai/docs/go) ask a client to send its own
+# User-Agent and a stable x-opencode-session per conversation "so we can optimize routing and prompt caching"; the
+# CodeAct harness (scout Chat) sends one id per agent run. Prices: the subscription meters usage at these per-token
+# prices against per-model 5-hour / weekly / monthly limits (~/.cache/opencode/models.json, 2026-10-22); no off-peak
+# discount. Thinking switches are each provider's own body
+# fields as on their direct APIs: the cache probe checks that they arrive (reasoning tokens).
+opencode_ds_flash: &opencode_openai
+  kind: openai_compatible
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://opencode.ai/inference/go/openai/v1
+  api_key_env: OPENCODE_GO_API_KEY
+  headers: {User-Agent: ifc-lca-harness/1.0}
+  session_header: x-opencode-session
+  model: deepseek-v4.1-flash
+  extra_body: {thinking: {type: disabled}}
+  temperature: null
+  prices_usd_per_m: {input: 0.15, cached: 0.003, output: 0.60}
+  concurrency: 4
+  request_wall_s: 300
+  # Go answers a full cell with 429 "the cell is at capacity; retry shortly"; the default three resends (5/30/60 s)
+  # ended a mapping run at turn 29 on 2026-10-25, so wait up to ~8.5 min before the error stands
+  resend_delays_s: [5, 30, 60, 120, 300]
+  deadline_scale: 1
+  profile: {}
+
+opencode_ds_flash_thinking:
+  # thinking on: with thinking off the location step did not finish
+  <<: *opencode_openai
+  extra_body: {thinking: {type: enabled}}
+  concurrency: 8   # Go limits spend, not concurrency
+
+opencode_mimo_flash:
+  <<: *opencode_openai
+  model: mimo-v2.6-flash
+  extra_body: {}
+  prices_usd_per_m: {input: 0.14, cached: 0.0028, output: 0.28}
+
+opencode_glm53_flash:
+  <<: *opencode_openai
+  model: glm-5.3-flash
+  extra_body: {thinking: {type: enabled}}
+  prices_usd_per_m: {input: 0.15, cached: 0.03, output: 0.50}
+
+opencode_minimax_m31_flash:
+  # OpenAI-compatible on Go, thinks by default (reasoning_content, passed back like DeepSeek's)
+  <<: *opencode_openai
+  model: minimax-m3.1-flash
+  extra_body: {}
+  prices_usd_per_m: {input: 0.15, cached: 0.015, output: 0.60}
+
+opencode_qwen37_plus:
+  # OpenAI-compatible on Go, thinks by default (reasoning_content passed back); prices from
+  # ~/.cache/opencode/models.json (below 256k context)
+  <<: *opencode_openai
+  model: qwen3.7-plus
+  extra_body: {}
+  prices_usd_per_m: {input: 0.4, cached: 0.04, cache_write: 0.5, output: 1.6}
+
+opencode_qwen38_flash:
+  # Anthropic-compatible on OpenCode Go: native Messages calls, cache_control markers (anthropic_chat.py); no
+  # compact_at, so no beta header is sent through the gateway
+  kind: anthropic
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://opencode.ai/inference/go/anthropic
+  api_key_env: OPENCODE_GO_API_KEY
+  headers: {User-Agent: ifc-lca-harness/1.0}
+  session_header: x-opencode-session
+  model: qwen3.8-flash
+  extra_body: {}
+  temperature: null
+  prices_usd_per_m: {input: 0.15, cached: 0.016, cache_write: 0.20, output: 0.47}
+  concurrency: 4
+  request_wall_s: 300
+  deadline_scale: 1
+
+# Ollama Cloud (the same model ids as on OpenCode Go).
+# OpenAI-compatible; returns the thinking as "reasoning" and takes it back under that key (reasoning_key); reports
+# cached prompt tokens; 12 parallel requests answered (2026-10-29 test). Prices: the Go rows' list prices (meter only;
+# the subscription limits usage, not per-token billing).
+ollama_ds_flash_thinking: &ollama_openai
+  kind: openai_compatible
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://ollama.com/v1
+  api_key_env: OLLAMA_API_KEY
+  headers: {User-Agent: ifc-lca-harness/1.0}
+  model: deepseek-v4.1-flash
+  extra_body: {thinking: {type: enabled}}
+  reasoning_key: reasoning
+  temperature: null
+  prices_usd_per_m: {input: 0.15, cached: 0.003, output: 0.60}
+  concurrency: 8
+  request_wall_s: 300
+  resend_delays_s: [5, 30, 60, 120, 300]
+  deadline_scale: 1
+  profile: {}
+
+ollama_glm53_flash:
+  <<: *ollama_openai
+  model: glm-5.3-flash
+  prices_usd_per_m: {input: 0.15, cached: 0.03, output: 0.50}
+  concurrency: 4
+
+ollama_minimax_m31_flash:
+  # thinks only when asked on Ollama (on Go by default): think true
+  <<: *ollama_openai
+  model: minimax-m3.1-flash
+  extra_body: {think: true}
+  prices_usd_per_m: {input: 0.15, cached: 0.015, output: 0.60}
+  concurrency: 4
+
+# Nebius Token Factory: DeepSeek V4.1 Flash. The endpoint is in the US (us-north1). Not for confidential models: inputs are kept unless Zero Data Retention is on in
+# the account profile. Asks for ALLOW_PAID_API=1 so nothing reaches it by accident. Thinks by default and answers in `reasoning`
+# (measured 2026-11-06). Prices are placeholders copied from the Ollama row until confirmed.
+nebius_ds_v41_flash:
+  kind: openai_compatible
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: https://api.tokenfactory.us-north1.nebius.com/v1/
+  api_key_env: NEBIUS_API_KEY
+  model: deepseek-ai/DeepSeek-V4.1-Flash-1017
+  extra_body: {thinking: {type: enabled}}
+  reasoning_key: reasoning
+  temperature: null
+  prices_usd_per_m: {input: 0.15, cached: 0.003, output: 0.60}
+  concurrency: 4
+  request_wall_s: 300
+  resend_delays_s: [5, 30, 60, 120, 300]
+  deadline_scale: 1
+  profile: {}
+
+# Azure AI Foundry EU Data Zone deployment (DataZoneStandard): DeepSeek V4 Flash, requests stay in EU regions. The row
+# for confidential models. The endpoint refuses "thinking"; reasoning_effort turns thinking on (none: off) and it answers
+# in reasoning_content; tool calls, max_tokens 32768 and prompt caching (cached_tokens) work. Rate limits belong to your
+# deployment: over them the endpoint answers HTTP 429, hence the long resend schedule. Eight requests at a time suit a
+# limit of about 3 M tokens a minute; lower `concurrency` for a smaller one.
+# Prices: Azure retail list, EU Data Zone, USD per M tokens.
+azure_ds_v4_flash_thinking:
+  kind: openai_compatible
+  paid: true
+  needs_permission: false
+  permission_env: ALLOW_PAID_API
+  base_url: ${AZURE_FOUNDRY_BASE_URL}
+  api_key_env: AZURE_FOUNDRY_API_KEY
+  model: deepseek-v4-flash
+  extra_body: {reasoning_effort: high}
+  temperature: null
+  prices_usd_per_m: {input: 0.21, cached: 0.031, output: 0.56}
+  concurrency: 8
+  request_wall_s: 300
+  resend_delays_s: [5, 15, 30, 60, 60, 60, 120, 120, 120, 300, 300, 300]
+  deadline_scale: 1
+  profile: {}
+
+# Azure AI Foundry GlobalStandard deployment: DeepSeek V4.1 Flash. Requests may be served outside the EU, so use it for
+# development and public models, not for confidential ones. Same calls as the V4 row; its prices are copied from that row.
+azure_ds_v41_flash_thinking:
+  kind: openai_compatible
+  default: true
+  paid: true
+  needs_permission: true
+  permission_env: ALLOW_PAID_API
+  base_url: ${AZURE_FOUNDRY_V41_BASE_URL}
+  api_key_env: AZURE_FOUNDRY_V41_API_KEY
+  model: deepseek-v4-1-flash
+  extra_body: {reasoning_effort: high}
+  temperature: null
+  prices_usd_per_m: {input: 0.21, cached: 0.031, output: 0.56}
+  concurrency: 8
+  request_wall_s: 300
+  resend_delays_s: [5, 15, 30, 60, 60, 60, 120, 120, 120, 300, 300, 300]
+  deadline_scale: 1
+  profile: {}

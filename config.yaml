@@ -1,0 +1,38 @@
+# Legacy endpoint table read by ifc_lca/base/providers.py (rows with base_url_from_config). Key VARIABLE
+# names only; keys live in .env.
+providers:
+  local:
+    name: Local OpenAI-compatible server
+    api_base: http://localhost:8888/v1
+    api_key_env: UNSLOTH_API_KEY
+    models:
+      chat: unsloth/Qwen3.8-27B-GGUF
+      qwen: unsloth/Qwen3.8-27B-GGUF
+  deepseek:
+    name: DeepSeek
+    api_base: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+    models:
+      chat: deepseek-chat
+      reasoner: deepseek-reasoner
+  chutes:
+    name: Chutes AI
+    api_base: https://llm.chutes.ai/v1
+    api_key_env: CHUTES_API_TOKEN
+    models:
+      gemma: unsloth/gemma-3-27b-it
+      kimi: moonshotai/Kimi-K2.5-TEE
+      qwen: Qwen/Qwen3.5-397B-A17B-TEE
+  deepinfra:
+    name: DeepInfra
+    api_base: https://api.deepinfra.com/v1/openai
+    api_key_env: DEEPINFRA_API_TOKEN
+    models:
+      gemma: google/gemma-3-27b-it
+  alibaba:
+    name: Alibaba Cloud Model Studio
+    api_base: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+    api_key_env: DASHSCOPE_API_KEY
+    models:
+      qwen: qwen3.7-flash
+      qwen_plus: qwen3.7-plus

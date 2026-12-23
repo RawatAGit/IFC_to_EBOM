@@ -1,0 +1,31 @@
+# Pinned to the versions the harness was built and tested with (Python 3.14).
+# Harness
+anthropic==0.106.0
+duckdb==1.5.3
+google-auth==2.53.0
+google-genai==2.8.0
+httpx==0.28.1
+ifcopenshell==0.8.4.post1
+matplotlib==3.11.0
+numpy==2.4.6
+openai==2.41.0
+openpyxl==3.1.5
+pandas==2.3.3
+pyarrow==26.0.1
+pydantic==2.12.5
+pydantic-ai==1.106.0
+python-dotenv==1.2.2
+PyYAML==6.0.4
+scipy==1.17.0
+shapely==2.1.2
+# App
+streamlit==1.67.0
+pillow==13.0.0
+argon2-cffi==25.1.0
+plotly==6.7.0
+PyMuPDF==1.27.2
+python-docx==1.2.0
+# Tests
+pytest==9.2.0
+pytest-asyncio==1.5.0
+playwright==1.50.0

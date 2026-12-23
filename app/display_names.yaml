@@ -1,0 +1,3 @@
+# Optional: what the pages call a project, as `pack_folder_name: Display name`. Folder names stay as they are,
+# because runs and sandbox paths depend on them. Without an entry the pages use the title in project.yaml.
+{}
